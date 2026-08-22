@@ -4,6 +4,7 @@ import whisper
 import numpy as np
 from scipy.io.wavfile import write
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neural_network import MLPClassifier
 
 
 def record_audio(filename="audio_data.wav", duration=5, fs=16000):
@@ -38,9 +39,18 @@ X = vectorizer.fit_transform(dataset["prompt"])
 print(X.shape)
 
 
+intent_model = MLPClassifier(hidden_layer_sizes=(100, 50), max_iter=1000)
+intent_model.fit(X, dataset["intent"])
+
+print(intent_model.score(X, dataset["intent"]))
 
 
+def predict_intent(text):
+    x_test = vectorizer.transform([text])
+    intent = intent_model.predict(x_test)
+    return intent[0]
+    print("You said: ", text)
 
+print(predict_intent("play music in youtube"))
 
-
-
+print("Program excuted successfully")
